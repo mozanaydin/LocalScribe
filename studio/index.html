@@ -24,10 +24,11 @@
 <p>Bu Mac’te yalnızca ölçümler saklanır. Kaydın ve metnin kopyası tutulmaz. Sonuçları sayfadan ayrılmadan indir.</p>
 <div class="scroll"><table><thead><tr><th>Tarih</th><th>Model</th><th>Kayıt</th><th>İşlem</th><th>Hız</th><th>Kelime</th></tr></thead><tbody id="runs"></tbody></table></div></section>
 <section id="compare"><p>Vosk Small DE yalnızca Almanca içindir. Parakeet Türkçeyi desteklemez. Bu iki motor 25 saniyelik bloklar kullanır. Dil değişince uyumsuz seçim Whisper Turbo’ya döner.</p><h2>Model karşılaştırması</h2>
-<div class="scroll"><table><thead><tr><th>Seç</th><th>Model</th><th>Disk alanı</th><th>Beklenen hız</th><th>Bu Mac’te</th><th>Durum</th></tr></thead><tbody id="choices"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>Seç</th><th>Model</th><th>Disk alanı</th><th>Beklenen hız</th><th>Bu Mac’te</th><th>Durum</th><th>Yönet</th></tr></thead><tbody id="choices"></tbody></table></div>
 <div class="batch"><span id="count" role="status"></span><button id="batch" disabled>Seçilenleri sırayla çalıştır →</button></div>
 <p>Hız sıralaması tahminidir. Bu Mac’te son işlemin ses süresini işlem süresine bölerek hızı gösteriyoruz. 3× hızda 60 dakikalık kayıt yaklaşık 20 dakika sürer.</p>
 <p>Tiny ve Base küçük, hızlı konuşma tanıma modelleridir. Small ve Medium daha büyük modellerdir. Turbo hız için optimize edilmiştir. Q5 sürümleri daha az disk alanı kullanır. Doğruluk kayda göre değişir.</p></section>
 </main>
-<dialog><h2>Model indirilsin mi?</h2><p id="warning"></p><form method="dialog"><button value="cancel">Vazgeç</button><button value="yes">İndir ve devam et</button></form></dialog>
+<dialog id="remove"><h2>Model silinsin mi?</h2><p></p><form method="dialog"><button value="cancel">Vazgeç</button><button value="yes">Çöp Sepeti’ne taşı</button></form></dialog>
+<dialog id="download"><h2>Model indirilsin mi?</h2><p id="warning"></p><form method="dialog"><button value="cancel">Vazgeç</button><button value="yes">İndir ve devam et</button></form></dialog>
 <script src="/studio.js"></script></html>

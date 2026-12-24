@@ -33,3 +33,7 @@ Choose a recording and its language, select a model and confirm any required dow
 Whisper, NVIDIA Parakeet via sherpa-onnx and German Vosk run locally. Parakeet and Vosk use 25-second segments that may split words. Speed measures audio duration divided by processing time, excluding download. Compare the same audio and language.
 
 Models, runtime and timing history live in `~/Library/Application Support/LocalScribe`. Temporary audio is removed after processing. Quit the app before removing its support directory. This is a locally built app, not an Apple-notarized binary or a Homebrew cask.
+
+### Remove downloaded models
+
+In the model comparison table, use **Yönet → Sil** on an installed model and confirm **Çöp Sepeti’ne taşı**. The app moves only the selected model to the macOS Trash. Empty Trash to reclaim space. Timing history is preserved. Selecting the model again prompts for download.

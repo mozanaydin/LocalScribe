@@ -1,4 +1,5 @@
 import hashlib
+import uuid
 import json
 import shutil
 import subprocess
@@ -154,6 +155,25 @@ class Studio(BaseHTTPRequestHandler):
         size = int(self.headers.get("Content-Length",0))
         if url.path in ("/pdf","/docx") and 0<size<=16000000:
             return self.send(export_document(self.rfile.read(size),url.path[1:]),"application/octet-stream")
+        if url.path == "/remove-model":
+            if name not in models or size != 0:
+                return self.send_error(400)
+            if not lock.acquire(False):
+                return self.send({"error":"İşlem sürüyor. Bitince tekrar deneyin."},status=409)
+            try:
+                target = path_for(name)
+                root = WHISPER_CPP_MODELS_DIR.parent
+                if target.parent.is_symlink() or root.is_symlink() or target.is_symlink():
+                    return self.send({"error":"Bağlantılı model silinemiyor."},status=400)
+                trash = Path.home() / ".Trash"
+                trash.mkdir(exist_ok=True, mode=0o700)
+                if target.exists():
+                    target.rename(trash / (uuid.uuid4().hex[:8]+"-"+target.name))
+                return self.send({"removed":name})
+            except OSError:
+                return self.send({"error":"Model Çöp Sepeti’ne taşınamadı."},status=500)
+            finally:
+                lock.release()
         if url.path != "/run" or name not in models or lang not in "de en tr auto fr es it".split() or not 0<size<=4*1024**3:
             return self.send_error(400)
         if name in EXTRA and lang not in EXTRA[name][3].split():

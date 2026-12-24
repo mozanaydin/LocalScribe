@@ -1,6 +1,6 @@
 const $ = selector => document.querySelector(selector);
 const model = $('#model'), start = $('#start'), file = $('#file'), drop = $('#drop');
-const progress = $('progress'), dialog = $('dialog'), statusLine = $('#status');
+const progress = $('progress'), dialog = $('#download'), statusLine = $('#status');
 const labels = {
   tiny: ['Tiny','Çok hızlı'], base: ['Base','Hızlı'],
   small: ['Small','Orta'], 'large-v3-turbo': ['Large v3 Turbo','Hızlı']
@@ -41,6 +41,8 @@ function update() {
     if (!supported(row.dataset.name)) selected.delete(row.dataset.name);
     check.checked = selected.has(row.dataset.name);
     check.disabled = busy || !supported(row.dataset.name);
+    const remove = row.querySelector('.remove');
+    if (remove) remove.disabled = busy;
     row.classList.toggle('selected', row.dataset.name === model.value);
     row.querySelector('button').disabled = busy || !supported(row.dataset.name);
   }
@@ -85,6 +87,15 @@ async function refresh() {
     row.insertCell().append(button);
     for (const value of [item.size,speed,item.speed ? item.speed+'×':'Ölçülmedi',item.ready?'✓ Hazır':'İndirilmedi'])
       row.insertCell().textContent = value;
+    const actions = row.insertCell();
+    if (item.ready) {
+      const remove = document.createElement('button');
+      remove.className = 'remove';
+      remove.textContent = 'Sil';
+      remove.setAttribute('aria-label',title+' modelini sil');
+      remove.onclick = () => askRemoval(item);
+      actions.append(remove);
+    }
   }
   model.value = choice;
   update();
@@ -263,4 +274,28 @@ for(let x=0;x<1120;x+=10){
   ctx.moveTo(x,110-y);
   ctx.lineTo(x,110+y);
   ctx.stroke();
+}
+
+const removal = $('#remove');
+function askRemoval(item) {
+  removal.returnValue = 'cancel';
+  removal.querySelector('p').textContent = labels[item.name][0]+' ('+item.size+') Çöp Sepeti’ne taşınacak. Bu modeli tekrar kullanmak için yeniden indirmen gerekecek. İşlem geçmişin korunacak.';
+  removal.onclose = async () => {
+    if (removal.returnValue !== 'yes' || busy) return;
+    busy = model.disabled = drop.disabled = $('#lang').disabled = true;
+    update();
+    try {
+      const response = await fetch('/remove-model?'+new URLSearchParams({model:item.name}),{method:'POST'});
+      const result = await response.json();
+      if (!response.ok) throw Error(result.error);
+      selected.delete(item.name);
+      statusLine.textContent = labels[item.name][0]+' Çöp Sepeti’ne taşındı.';
+    } catch (error) {
+      statusLine.textContent = error.message;
+    } finally {
+      busy = model.disabled = drop.disabled = $('#lang').disabled = false;
+      await refresh();
+    }
+  };
+  removal.showModal();
 }

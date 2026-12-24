@@ -112,3 +112,6 @@ h1{margin:12px 0}
 #batch{background:var(--accent);color:var(--on);font-weight:bold}
 #batch:disabled{opacity:.55}
 #choices input{width:19px;height:19px;accent-color:var(--accent);cursor:pointer}
+#choices .remove{color:#ffac9f;padding:6px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none}
+#choices .remove:hover:enabled{background:#522722}
+#remove button[value=yes]{background:#ffac9f;color:#291511}

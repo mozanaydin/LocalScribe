@@ -7,7 +7,25 @@ class Studio: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKDownloadD
     func applicationDidFinishLaunching(_ notification: Notification) {
         let root = Bundle.main.resourceURL!
         let pipe = Pipe()
-        server.executableURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/LocalScribe/runtime/.venv/bin/python")
+        let runtime = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/LocalScribe/runtime")
+        if FileManager.default.fileExists(atPath: root.appendingPathComponent("uv.lock").path) {
+            let sync = Process()
+            sync.executableURL = URL(fileURLWithPath: "/opt/homebrew/bin/uv")
+            sync.arguments = ["sync", "--frozen", "--project", root.path, "--python", "3.10"]
+            var environment = ProcessInfo.processInfo.environment
+            environment["UV_PROJECT_ENVIRONMENT"] = runtime.appendingPathComponent(".venv").path
+            sync.environment = environment
+            do {
+                try sync.run()
+                sync.waitUntilExit()
+                if sync.terminationStatus != 0 { throw CocoaError(.fileReadUnknown) }
+            } catch {
+                NSAlert(error: error).runModal()
+                NSApp.terminate(nil)
+                return
+            }
+        }
+        server.executableURL = runtime.appendingPathComponent(".venv/bin/python")
         server.arguments = [root.appendingPathComponent("scripts/studio.py").path]
         var env = ProcessInfo.processInfo.environment
         env["PATH"] = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"

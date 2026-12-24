@@ -155,6 +155,28 @@ class Studio(BaseHTTPRequestHandler):
         size = int(self.headers.get("Content-Length",0))
         if url.path in ("/pdf","/docx") and 0<size<=16000000:
             return self.send(export_document(self.rfile.read(size),url.path[1:]),"application/octet-stream")
+        if url.path == "/download-model":
+            if name not in models or size != 0:
+                return self.send_error(400)
+            if not lock.acquire(False):
+                return self.send({"error":"Başka bir işlem sürüyor."},status=409)
+            def emit(**event):
+                self.wfile.write((json.dumps(event)+"\n").encode())
+                self.wfile.flush()
+            try:
+                self.send_response(200)
+                self.send_header("Content-Type","application/x-ndjson")
+                self.end_headers()
+                if not path_for(name).exists():
+                    download(name,emit)
+                emit(stage="ready")
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+            except Exception as exc:
+                emit(error=str(exc) if isinstance(exc,ValueError) else "İndirme başarısız. Bağlantıyı ve disk alanını kontrol edin.")
+            finally:
+                lock.release()
+            return
         if url.path == "/remove-model":
             if name not in models or size != 0:
                 return self.send_error(400)

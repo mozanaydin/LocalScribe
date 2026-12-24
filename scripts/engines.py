@@ -24,10 +24,14 @@ def install(name, report, archive=None):
         if archive is None:
             archive = Path(tmp)/"archive"
             report(stage="download", done=0, total=0)
-            with subprocess.Popen(["curl","-fsSL","--max-time","1800",url],stdout=subprocess.PIPE) as proc, archive.open("wb") as out:
+            with subprocess.Popen(["curl","-fsSL","--max-time","1800","-D",str(Path(tmp)/"headers"),url],stdout=subprocess.PIPE) as proc, archive.open("wb") as out:
                 while data := proc.stdout.read(1048576):
+                    if not out.tell():
+                        headers = (Path(tmp)/"headers").read_text(errors="replace").splitlines()
+                        lengths = [h.split(":",1)[1].strip() for h in headers if h.lower().startswith("content-length:")]
+                        total = int(lengths[-1]) if lengths and lengths[-1].isdigit() else 0
                     out.write(data)
-                    report(stage="download", done=out.tell(), total=0)
+                    report(stage="download", done=out.tell(), total=total)
                 if proc.wait():
                     raise ValueError("İndirme başarısız.")
         digest = hashlib.sha256()

@@ -15,7 +15,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <key>CFBundleName</key><string>LocalScribe</string>
 <key>CFBundleIconFile</key><string>LocalScribe.icns</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>3</string>
+<key>CFBundleVersion</key><string>4</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST

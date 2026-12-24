@@ -41,7 +41,7 @@ function update() {
     if (!supported(row.dataset.name)) selected.delete(row.dataset.name);
     check.checked = selected.has(row.dataset.name);
     check.disabled = busy || !supported(row.dataset.name);
-    const remove = row.querySelector('.remove');
+    const remove = row.querySelector('.remove, .download');
     if (remove) remove.disabled = busy;
     row.classList.toggle('selected', row.dataset.name === model.value);
     row.querySelector('button').disabled = busy || !supported(row.dataset.name);
@@ -95,6 +95,13 @@ async function refresh() {
       remove.setAttribute('aria-label',title+' modelini sil');
       remove.onclick = () => askRemoval(item);
       actions.append(remove);
+    } else {
+      const button = document.createElement('button');
+      button.className = 'download';
+      button.textContent = 'İndir';
+      button.setAttribute('aria-label',title+' modelini indir');
+      button.onclick = () => downloadOnly(item,row.cells[5]);
+      actions.append(button);
     }
   }
   model.value = choice;
@@ -183,6 +190,56 @@ function handle(event, card) {
     card.dataset.time = r.seconds;
   }
 }
+async function downloadOnly(item, cell) {
+  if (busy) return;
+  busy = model.disabled = drop.disabled = $('#lang').disabled = true;
+  update();
+  const bar = document.createElement('progress');
+  const message = document.createElement('span');
+  bar.setAttribute('aria-label',labels[item.name][0]+' indirme ilerlemesi');
+  message.textContent = 'Bağlanıyor…';
+  cell.setAttribute('aria-live','polite');
+  cell.replaceChildren(message,bar);
+  let ready = false;
+  try {
+    const response = await fetch('/download-model?'+new URLSearchParams({model:item.name}),{method:'POST'});
+    if (!response.ok) throw Error(response.status===409?'Başka bir işlem sürüyor.':'İndirme başlatılamadı.');
+    await readEvents(response,event=>{
+      if (event.error) throw Error(event.error);
+      if (event.stage === 'ready') ready = true;
+      if (event.stage !== 'download') return;
+      const amount = (event.done/1048576).toFixed(1)+' MiB';
+      message.textContent = amount;
+      if (event.total) {
+        bar.max = event.total;
+        bar.value = event.done;
+        message.textContent = '%'+Math.floor(100*event.done/event.total)+' · '+amount;
+      }
+    });
+    if (!ready) throw Error('İndirme yarıda kaldı.');
+    statusLine.textContent = labels[item.name][0]+' Mac’te hazır.';
+  } catch (error) {
+    statusLine.textContent = error.message;
+    cell.textContent = error.message;
+    return;
+  } finally {
+    busy = model.disabled = drop.disabled = $('#lang').disabled = false;
+    update();
+  }
+  item.ready = true;
+  await refresh();
+}
+
+async function readEvents(response, receive) {
+  let buffer = '';
+  for await (const chunk of response.body.pipeThrough(new TextDecoderStream())) {
+    const lines = (buffer+chunk).split('\n');
+    buffer = lines.pop();
+    for (const line of lines) await receive(JSON.parse(line));
+  }
+  if (buffer.trim()) await receive(JSON.parse(buffer));
+}
+
 let queue = [];
 function prepare(names) {
   queue = names;
@@ -227,17 +284,11 @@ async function run(approved) {
     const params = new URLSearchParams({model:model.value,lang:$('#lang').value,approve:approved?'yes':'no'});
     const response = await fetch('/run?'+params,{method:'POST',body:audioFile});
     if (!response.ok) throw Error(response.status===409?'Başka bir işlem sürüyor.':'Dosya işlenemedi.');
-    let buffer = '';
-    for await (const chunk of response.body.pipeThrough(new TextDecoderStream())) {
-      const lines = (buffer+chunk).split('\n');
-      buffer = lines.pop();
-      for (const line of lines) {
-        const event = JSON.parse(line);
-        handle(event, queue.length > 1 ? card : null);
-        if (!event.result) state.textContent = statusLine.textContent;
-        if (event.stage === 'ready') await refresh();
-      }
-    }
+    await readEvents(response,async event=>{
+      handle(event, queue.length > 1 ? card : null);
+      if (!event.result) state.textContent = statusLine.textContent;
+      if (event.stage === 'ready') await refresh();
+    });
     if (!card.dataset.time && queue.length > 1) throw Error('İşlem yarıda kaldı.');
       } catch (error) {
         state.textContent = statusLine.textContent = error.message;

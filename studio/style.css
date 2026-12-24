@@ -115,3 +115,7 @@ h1{margin:12px 0}
 #choices .remove{color:#ffac9f;padding:6px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none}
 #choices .remove:hover:enabled{background:#522722}
 #remove button[value=yes]{background:#ffac9f;color:#291511}
+#choices .download{color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 12px;text-decoration:none}
+#choices .download:hover:enabled{background:var(--wash)}
+#choices progress{display:block;width:120px;height:7px;margin:6px 0;accent-color:var(--accent)}
+#choices td[aria-live]{white-space:normal;min-width:145px;font-variant-numeric:tabular-nums}

@@ -37,3 +37,7 @@ Models, runtime and timing history live in `~/Library/Application Support/LocalS
 ### Remove downloaded models
 
 In the model comparison table, use **Yönet → Sil** on an installed model and confirm **Çöp Sepeti’ne taşı**. The app moves only the selected model to the macOS Trash. Empty Trash to reclaim space. Timing history is preserved. Selecting the model again prompts for download.
+
+### Download before selecting audio
+
+Use **Model karşılaştırması → Yönet → İndir** to install a model without selecting a recording. The row shows transferred MiB and a percentage when the server provides the total size. After verification and installation, the row switches to **Hazır**. Only one operation runs at a time.

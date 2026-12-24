@@ -1,0 +1,14 @@
+[project]
+name = "localscribe"
+version = "0.1.0"
+description = "Local macOS speech transcription studio."
+requires-python = ">=3.10,<3.11"
+dependencies = [
+    "numpy>=2.2.6",
+    "reportlab>=4.2",
+    "sherpa-onnx==2.0.4",
+    "vosk==0.3.44",
+]
+
+[tool.uv]
+package = false

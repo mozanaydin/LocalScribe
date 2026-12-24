@@ -1,0 +1,33 @@
+<!doctype html>
+<html class="dark" lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LocalScribe · Yeni transkript</title>
+<link rel="stylesheet" href="/style.css">
+<header><strong><i>ı▏ı</i>LocalScribe</strong><nav><a href="#history">İşlem geçmişi</a><a href="#compare">Modeller</a></nav><small>● &nbsp; Bu Mac’te</small></header>
+<main>
+<section class="intro"><small>YEREL TRANSKRİPSİYON</small><h1>Ses kaydını<br><em>metne çevir.</em></h1>
+<p>Bir ses veya video dosyası seç. Kaydın bu Mac’te işlenir ve cihazından çıkmaz.</p>
+<canvas width="1120" height="220" aria-hidden="true"></canvas></section>
+<section class="panel">
+<h2>Yeni transkript</h2>
+<input type="file" id="file" hidden accept="audio/*,video/*,.m4a,.webm,.mkv">
+<button id="drop"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V3m-6 6 6-6 6 6M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></svg><b id="filename">Kaydı buraya sürükle</b><span id="choose">veya dosya seç</span></button>
+<audio controls hidden></audio>
+<div class="fields"><label>Kayıt dili<select id="lang"><option value="de">Almanca</option><option value="auto">Otomatik</option><option value="tr">Türkçe</option><option value="en">İngilizce</option><option value="fr">Fransızca</option><option value="es">İspanyolca</option><option value="it">İtalyanca</option></select></label>
+<label>Konuşma tanıma modeli<select id="model"></select></label></div>
+<div class="meta"><span id="state"></span><a href="#compare">Modelleri karşılaştır ↓</a></div>
+<button id="start" disabled>Metne çevir →</button>
+<div role="status" id="status"></div><progress hidden></progress>
+</section>
+<section id="parallel" hidden><h2 id="summary"></h2><div id="columns"></div></section>
+<section id="results" hidden><h2>Transkript</h2><p id="stats"></p><div id="exports"></div><article></article></section>
+<section id="history"><h2>İşlem geçmişi</h2>
+<p>Bu Mac’te yalnızca ölçümler saklanır. Kaydın ve metnin kopyası tutulmaz. Sonuçları sayfadan ayrılmadan indir.</p>
+<div class="scroll"><table><thead><tr><th>Tarih</th><th>Model</th><th>Kayıt</th><th>İşlem</th><th>Hız</th><th>Kelime</th></tr></thead><tbody id="runs"></tbody></table></div></section>
+<section id="compare"><p>Vosk Small DE yalnızca Almanca içindir. Parakeet Türkçeyi desteklemez. Bu iki motor 25 saniyelik bloklar kullanır. Dil değişince uyumsuz seçim Whisper Turbo’ya döner.</p><h2>Model karşılaştırması</h2>
+<div class="scroll"><table><thead><tr><th>Seç</th><th>Model</th><th>Disk alanı</th><th>Beklenen hız</th><th>Bu Mac’te</th><th>Durum</th></tr></thead><tbody id="choices"></tbody></table></div>
+<div class="batch"><span id="count" role="status"></span><button id="batch" disabled>Seçilenleri sırayla çalıştır →</button></div>
+<p>Hız sıralaması tahminidir. Bu Mac’te son işlemin ses süresini işlem süresine bölerek hızı gösteriyoruz. 3× hızda 60 dakikalık kayıt yaklaşık 20 dakika sürer.</p>
+<p>Tiny ve Base küçük, hızlı konuşma tanıma modelleridir. Small ve Medium daha büyük modellerdir. Turbo hız için optimize edilmiştir. Q5 sürümleri daha az disk alanı kullanır. Doğruluk kayda göre değişir.</p></section>
+</main>
+<dialog><h2>Model indirilsin mi?</h2><p id="warning"></p><form method="dialog"><button value="cancel">Vazgeç</button><button value="yes">İndir ve devam et</button></form></dialog>
+<script src="/studio.js"></script></html>

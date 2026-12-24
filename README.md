@@ -2,7 +2,19 @@
 
 Local speech transcription for Apple Silicon Macs. A Swift macOS window hosts the Turkish Studio interface using WKWebView. Its Python service listens on loopback only. No browser tab or cloud transcription account is required.
 
-## Install
+## Homebrew installation (Apple Silicon)
+
+Install Homebrew and Xcode Command Line Tools first. Run:
+
+```bash
+brew tap mozanaydin/localscribe https://github.com/mozanaydin/LocalScribe.git
+brew install mozanaydin/localscribe/localscribe
+localscribe
+```
+
+The explicit tap URL lets the app and formula share this repository. For Finder access, press Command-Shift-G, enter `/opt/homebrew/opt/localscribe`, then drag LocalScribe.app to the Dock. First launch prepares the Python environment and requires internet. Keep only one running copy. Quit before updating with `brew update && brew upgrade mozanaydin/localscribe/localscribe`.
+
+## Manual installation
 
 Install Homebrew and Apple Command Line Tools first. Quit any running copy before installing or updating.
 

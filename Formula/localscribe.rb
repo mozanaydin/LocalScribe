@@ -1,8 +1,8 @@
 class Localscribe < Formula
   desc "Compare local speech recognition models in a Mac desktop app"
   homepage "https://github.com/mozanaydin/LocalScribe"
-  url "https://github.com/mozanaydin/LocalScribe/archive/refs/tags/v0.1.1.tar.gz"
-  sha256 "3dcec2ea725879a58d62676dd36836223db34ea24767d552814aedc6bc18aa30"
+  url "https://github.com/mozanaydin/LocalScribe/archive/refs/tags/v0.1.2.tar.gz"
+  sha256 "097dd144530b2fff64e1f1903e1df065ba9cc9c1dd86914357b505d820c559a7"
 
   depends_on :macos
   depends_on arch: :arm64
